@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Сөйле — Қазақша сөйлеу талдаушы</title>
+  <style>
+    :root {
+      --bg: #fff5f8;
+      --card: #ffffff;
+      --primary: #ec4899;
+      --primary-dark: #db2777;
+      --lilac: #c084fc;
+      --lilac-dark: #a855f7;
+      --soft-pink: #fce7f3;
+      --soft-pink-hover: #fbcfe8;
+      --danger: #f43f5e;
+      --warning: #f59e0b;
+      --success: #10b981;
+      --text: #3b1d33;
+      --muted: #8a657f;
+      --border: #f9d8e8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+
+    body {
+      background: #2b1a29;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+      color: var(--text);
+    }
+
+    /* Контейнер как экран телефона */
+    .app-shell {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 0 40px rgba(43, 26, 41, 0.45);
+    }
+
+    /* Пиксельные иконки */
+    .px {
+      display: inline-block;
+      vertical-align: middle;
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+
+    .px-sm { width: 18px; height: 18px; }
+    .px-md { width: 22px; height: 22px; }
+    .px-nav {
+      width: 28px;
+      height: 28px;
+      opacity: 0.65;
+      filter: saturate(0.85);
+      transition: transform 0.15s ease, opacity 0.15s ease, filter 0.15s ease;
+    }
+    .nav-btn.active .px-nav {
+      opacity: 1;
+      filter: saturate(1.15);
+      transform: scale(1.12);
+    }
+
+    header {
+      background: linear-gradient(135deg, #f472b6, #c084fc);
+      color: white;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      box-shadow: 0 4px 16px rgba(236, 72, 153, 0.22);
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(131, 24, 67, 0.15);
+    }
+
+    .logo h1 { font-size: 22px; font-weight: 800; letter-spacing: 0.3px; line-height: 1.1; }
+    .logo p { font-size: 12px; opacity: 0.95; margin-top: 2px; }
+
+    .icon-btn {
+      background: rgba(255, 255, 255, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      color: white;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.15s;
+    }
+    .icon-btn:active { background: rgba(255, 255, 255, 0.4); }
+
+    main {
+      flex: 1;
+      padding: 16px 16px 88px;
+      overflow-y: auto;
+    }
+
+    .screen { display: none; animation: fadeIn 0.2s ease; }
+    .screen.active { display: block; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 20px;
+      padding: 16px;
+      margin-bottom: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.06);
+    }
+
+    .card h2 { font-size: 16px; margin-bottom: 8px; color: var(--text); }
+    .card p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .stat-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 12px 8px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(236, 72, 153, 0.05);
+    }
+
+    .stat-box .num { font-size: 20px; font-weight: 800; color: var(--primary); }
+    .stat-box .lbl { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .btn {
+      width: 100%;
+      padding: 13px 14px;
+      border: none;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, opacity 0.2s, box-shadow 0.2s;
+    }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #f472b6, #ec4899);
+      color: white;
+      box-shadow: 0 4px 14px rgba(236, 72, 153, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--soft-pink);
+      color: #831843;
+      border: 1px solid #fbcfe8;
+    }
+
+    .topics-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .topic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #fdf2f8;
+      color: #9d174d;
+      border: 1px solid #fbcfe8;
+      padding: 8px 12px;
+      border-radius: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .topic-chip:hover { background: #fce7f3; }
+
+    /* Кнопка микрофона на странице Талдау */
+    .mic-area {
+      text-align: center;
+      padding: 12px 0 14px;
+    }
+
+    .mic-btn {
+      width: 92px;
+      height: 92px;
+      border-radius: 50%;
+      border: 4px solid #f472b6;
+      background: linear-gradient(180deg, #ffffff, #fdf2f8);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 22px rgba(236, 72, 153, 0.28);
+      transition: transform 0.15s, border-color 0.2s, background 0.2s;
+    }
+    .mic-btn:active { transform: scale(0.95); }
+
+    .mic-btn.recording {
+      border-color: var(--danger);
+      background: #ffe4e6;
+      animation: pulse 1.2s infinite;
+    }
+
+    @keyframes pulse {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      70% { box-shadow: 0 0 0 18px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .timer {
+      font-size: 22px;
+      font-weight: 800;
+      margin-top: 10px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .status-text {
+      font-size: 13px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border);
+      background: #fffafc;
+      color: var(--text);
+      border-radius: 16px;
+      padding: 12px;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 10px;
+      outline: none;
+    }
+    textarea:focus { border-color: var(--primary); background: #ffffff; }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    /* Результаты */
+    .score-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+
+    .score-circle {
+      width: 68px;
+      height: 68px;
+      border-radius: 50%;
+      background: #fdf2f8;
+      border: 5px solid var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--primary-dark);
+      flex-shrink: 0;
+    }
+
+    .metric-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+    }
+    .metric-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .badge {
+      padding: 3px 9px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: #d1fae5; color: #065f46; }
+    .badge-warn { background: #fef3c7; color: #92400e; }
+    .badge-bad { background: #ffe4e6; color: #9f1239; }
+
+    .filler-mark {
+      background: #ffe4e6;
+      color: #be123c;
+      padding: 1px 6px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .highlighted-box {
+      background: #fff9fb;
+      border-radius: 14px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-top: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .ai-box {
+      background: linear-gradient(135deg, #fdf2f8, #f5f3ff);
+      border: 1px solid #f5d0fe;
+      border-radius: 16px;
+      padding: 12px;
+      margin-top: 12px;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+
+    .ai-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      color: #86198f;
+      margin-bottom: 4px;
+    }
+
+    /* История */
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .history-meta { font-size: 12px; color: var(--muted); margin-top: 3px; }
+    .chart-bars {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      height: 100px;
+      padding-top: 14px;
+    }
+    .bar-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      height: 100%;
+      justify-content: flex-end;
+    }
+    .bar {
+      width: 100%;
+      max-width: 32px;
+      background: linear-gradient(180deg, #c084fc, #f472b6);
+      border-radius: 8px 8px 0 0;
+      min-height: 8px;
+    }
+    .bar-lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    /* Дыхание */
+    .breath-circle {
+      width: 114px;
+      height: 114px;
+      margin: 16px auto;
+      border-radius: 50%;
+      background: #fce7f3;
+      color: #9d174d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 15px;
+      border: 3px solid #f9a8d4;
+      transition: transform 3.8s ease-in-out, background 0.5s;
+    }
+
+    .replace-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+    }
+
+    /* Нижняя навигация */
+    nav {
+      position: fixed;
+      bottom: 0;
+      width: 100%;
+      max-width: 430px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 4px 10px;
+      z-index: 20;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary-dark); font-weight: 700; }
+
+    /* Модалка настроек API */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(59, 29, 51, 0.5);
+      z-index: 50;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: white;
+      width: 100%;
+      max-width: 390px;
+      border-radius: 20px;
+      padding: 18px;
+      border: 1px solid var(--border);
+    }
+    .modal input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      margin: 10px 0;
+      font-size: 14px;
+      outline: none;
+    }
+    .modal input:focus { border-color: var(--primary); }
+  </style>
+</head>
+<body>
+  <!-- НАБОР ПИКСЕЛЬНЫХ ИКОНОК (используются по всему сайту) -->
+  <svg xmlns="http://www.w3.org/2000/svg" style="display:none;">
+    <!-- 1. Пиксельный микрофон (как на референсе) -->
+    <symbol id="px-mic" viewBox="0 0 17 17" shape-rendering="crispEdges">
+      <rect x="4" y="2" width="1" height="8" fill="#737ee0"/>
+      <rect x="12" y="2" width="1" height="8" fill="#737ee0"/>
+      <rect x="5" y="1" width="1" height="10" fill="#99a7f8"/>
+      <rect x="11" y="1" width="1" height="10" fill="#99a7f8"/>
+      <rect x="6" y="1" width="1" height="10" fill="#bff6ff"/>
+      <rect x="10" y="1" width="1" height="10" fill="#bff6ff"/>
+      <rect x="7" y="1" width="1" height="10" fill="#99a7f8"/>
+      <rect x="9" y="1" width="1" height="10" fill="#99a7f8"/>
+      <rect x="8" y="1" width="1" height="10" fill="#bff6ff"/>
+      <rect x="6" y="1" width="1" height="2" fill="#2c0c12"/>
+      <rect x="8" y="1" width="1" height="2" fill="#2c0c12"/>
+      <rect x="10" y="1" width="1" height="2" fill="#2c0c12"/>
+      <rect x="5" y="4" width="3" height="1" fill="#2c0c12"/>
+      <rect x="9" y="4" width="3" height="1" fill="#2c0c12"/>
+      <rect x="5" y="6" width="3" height="1" fill="#2c0c12"/>
+      <rect x="9" y="6" width="3" height="1" fill="#2c0c12"/>
+      <rect x="5" y="8" width="3" height="1" fill="#2c0c12"/>
+      <rect x="9" y="8" width="3" height="1" fill="#2c0c12"/>
+      <rect x="6" y="10" width="1" height="1" fill="#2c0c12"/>
+      <rect x="8" y="10" width="1" height="1" fill="#2c0c12"/>
+      <rect x="10" y="10" width="1" height="1" fill="#2c0c12"/>
+      <rect x="0" y="3" width="1" height="1" fill="#b8e8ff"/>
+      <rect x="0" y="4" width="1" height="1" fill="#e0faff"/>
+      <rect x="0" y="5" width="1" height="1" fill="#99a7f8"/>
+      <rect x="1" y="4" width="1" height="1" fill="#29329e"/>
+      <rect x="2" y="3" width="1" height="7" fill="#c2f4ff"/>
+      <rect x="2" y="10" width="1" height="1" fill="#99a7f8"/>
+      <rect x="3" y="4" width="1" height="1" fill="#29329e"/>
+      <rect x="13" y="4" width="1" height="1" fill="#29329e"/>
+      <rect x="14" y="3" width="1" height="7" fill="#c2f4ff"/>
+      <rect x="14" y="10" width="1" height="1" fill="#99a7f8"/>
+      <rect x="15" y="4" width="1" height="1" fill="#29329e"/>
+      <rect x="16" y="3" width="1" height="1" fill="#b8e8ff"/>
+      <rect x="16" y="4" width="1" height="1" fill="#e0faff"/>
+      <rect x="16" y="5" width="1" height="1" fill="#99a7f8"/>
+      <rect x="3" y="11" width="1" height="1" fill="#99a7f8"/>
+      <rect x="13" y="11" width="1" height="1" fill="#99a7f8"/>
+      <rect x="4" y="12" width="9" height="1" fill="#99a7f8"/>
+      <rect x="6" y="12" width="5" height="1" fill="#b8e8ff"/>
+      <rect x="7" y="13" width="1" height="2" fill="#99a7f8"/>
+      <rect x="8" y="13" width="1" height="1" fill="#29329e"/>
+      <rect x="8" y="14" width="1" height="1" fill="#737ee0"/>
+      <rect x="9" y="13" width="1" height="2" fill="#29329e"/>
+      <rect x="5" y="15" width="7" height="1" fill="#737ee0"/>
+      <rect x="7" y="15" width="3" height="1" fill="#bff6ff"/>
+    </symbol>
+
+    <!-- 2. Сиренево-розовый домик с голубым окошком -->
+    <symbol id="px-home" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <!-- Труба -->
+      <rect x="11" y="2" width="2" height="3" fill="#c4b5fd"/>
+      <rect x="11" y="2" width="1" height="2" fill="#ede9fe"/>
+      <!-- Сиреневая крыша -->
+      <rect x="7" y="1" width="2" height="1" fill="#d8b4fe"/>
+      <rect x="6" y="2" width="4" height="1" fill="#c084fc"/>
+      <rect x="5" y="3" width="6" height="1" fill="#c084fc"/>
+      <rect x="4" y="4" width="8" height="1" fill="#a855f7"/>
+      <rect x="3" y="5" width="10" height="1" fill="#a855f7"/>
+      <rect x="2" y="6" width="12" height="1" fill="#9333ea"/>
+      <rect x="1" y="7" width="14" height="1" fill="#7e22ce"/>
+      <!-- Светло-розовые стены -->
+      <rect x="3" y="8" width="10" height="6" fill="#fce7f3"/>
+      <rect x="3" y="8" width="10" height="1" fill="#fbcfe8"/>
+      <rect x="12" y="8" width="1" height="6" fill="#f9a8d4"/>
+      <!-- Розовая дверь -->
+      <rect x="5" y="10" width="3" height="4" fill="#f472b6"/>
+      <rect x="5" y="10" width="1" height="4" fill="#f9a8d4"/>
+      <rect x="7" y="12" width="1" height="1" fill="#fef08a"/>
+      <!-- Голубое окно -->
+      <rect x="9" y="10" width="2" height="2" fill="#60a5fa"/>
+      <rect x="9" y="10" width="1" height="1" fill="#bae6fd"/>
+      <!-- Пастельный газон -->
+      <rect x="2" y="14" width="12" height="1" fill="#86efac"/>
+      <rect x="4" y="14" width="5" height="1" fill="#6ee7b7"/>
+    </symbol>
+
+    <!-- 3. Разноцветный пиксельный график (для вкладки Тарих и кнопки Талдау жасау) -->
+    <symbol id="px-chart" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="1" y="2" width="1" height="13" fill="#6b4670"/>
+      <rect x="1" y="14" width="14" height="1" fill="#6b4670"/>
+      <!-- Мятный столбец -->
+      <rect x="3" y="8" width="3" height="6" fill="#34d399"/>
+      <rect x="3" y="8" width="1" height="6" fill="#a7f3d0"/>
+      <!-- Розовый столбец -->
+      <rect x="7" y="10" width="3" height="4" fill="#f472b6"/>
+      <rect x="7" y="10" width="1" height="4" fill="#fbcfe8"/>
+      <!-- Голубой столбец -->
+      <rect x="11" y="4" width="3" height="10" fill="#38bdf8"/>
+      <rect x="11" y="4" width="1" height="10" fill="#bae6fd"/>
+      <!-- Звёздочка -->
+      <rect x="4" y="3" width="1" height="3" fill="#fbbf24"/>
+      <rect x="3" y="4" width="3" height="1" fill="#fbbf24"/>
+      <rect x="4" y="4" width="1" height="1" fill="#fef9c3"/>
+    </symbol>
+
+    <!-- 4. Пиксельный лотос (вкладка Жаттығу) -->
+    <symbol id="px-lotus" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="7" y="2" width="2" height="1" fill="#fbcfe8"/>
+      <rect x="6" y="3" width="4" height="3" fill="#f472b6"/>
+      <rect x="6" y="6" width="4" height="4" fill="#ec4899"/>
+      <rect x="7" y="3" width="2" height="5" fill="#fbcfe8"/>
+      <rect x="6" y="10" width="4" height="2" fill="#db2777"/>
+      <rect x="3" y="5" width="1" height="1" fill="#fbcfe8"/>
+      <rect x="2" y="6" width="3" height="1" fill="#f9a8d4"/>
+      <rect x="2" y="7" width="4" height="3" fill="#f472b6"/>
+      <rect x="3" y="6" width="1" height="3" fill="#fbcfe8"/>
+      <rect x="3" y="10" width="3" height="2" fill="#db2777"/>
+      <rect x="12" y="5" width="1" height="1" fill="#fbcfe8"/>
+      <rect x="11" y="6" width="3" height="1" fill="#f9a8d4"/>
+      <rect x="10" y="7" width="4" height="3" fill="#f472b6"/>
+      <rect x="12" y="6" width="1" height="3" fill="#fbcfe8"/>
+      <rect x="10" y="10" width="3" height="2" fill="#db2777"/>
+      <rect x="1" y="8" width="1" height="2" fill="#c084fc"/>
+      <rect x="1" y="10" width="2" height="1" fill="#a855f7"/>
+      <rect x="14" y="8" width="1" height="2" fill="#c084fc"/>
+      <rect x="13" y="10" width="2" height="1" fill="#a855f7"/>
+      <rect x="2" y="12" width="12" height="1" fill="#34d399"/>
+      <rect x="5" y="12" width="6" height="1" fill="#a7f3d0"/>
+      <rect x="4" y="13" width="8" height="1" fill="#10b981"/>
+    </symbol>
+
+    <!-- 5. Пиксельные искорки ✨ (для кнопки Демо-мәтін) -->
+    <symbol id="px-sparkles" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <!-- Большая золотая звезда -->
+      <rect x="9" y="2" width="2" height="11" fill="#fbbf24"/>
+      <rect x="4" y="7" width="11" height="2" fill="#fbbf24"/>
+      <rect x="8" y="5" width="4" height="5" fill="#f59e0b"/>
+      <rect x="9" y="4" width="2" height="7" fill="#fef08a"/>
+      <rect x="6" y="7" width="7" height="2" fill="#fef08a"/>
+      <rect x="9" y="7" width="2" height="2" fill="#ffffff"/>
+      <!-- Маленькая розовая звёздочка слева сверху -->
+      <rect x="3" y="2" width="1" height="3" fill="#f472b6"/>
+      <rect x="2" y="3" width="3" height="1" fill="#f472b6"/>
+      <rect x="3" y="3" width="1" height="1" fill="#fbcfe8"/>
+      <!-- Маленькая сиреневая звёздочка слева снизу -->
+      <rect x="4" y="11" width="1" height="3" fill="#c084fc"/>
+      <rect x="3" y="12" width="3" height="1" fill="#c084fc"/>
+      <rect x="4" y="12" width="1" height="1" fill="#f3e8ff"/>
+    </symbol>
+
+    <!-- 6. Пиксельная шестерёнка ⚙️ -->
+    <symbol id="px-gear" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="7" y="1" width="2" height="2" fill="#ffffff"/>
+      <rect x="7" y="13" width="2" height="2" fill="#ffffff"/>
+      <rect x="1" y="7" width="2" height="2" fill="#ffffff"/>
+      <rect x="13" y="7" width="2" height="2" fill="#ffffff"/>
+      <rect x="3" y="3" width="2" height="2" fill="#fce7f3"/>
+      <rect x="11" y="3" width="2" height="2" fill="#fce7f3"/>
+      <rect x="3" y="11" width="2" height="2" fill="#fce7f3"/>
+      <rect x="11" y="11" width="2" height="2" fill="#fce7f3"/>
+      <rect x="5" y="3" width="6" height="10" fill="#ffffff"/>
+      <rect x="3" y="5" width="10" height="6" fill="#ffffff"/>
+      <rect x="6" y="6" width="4" height="4" fill="#e879f9"/>
+      <rect x="7" y="7" width="2" height="2" fill="#f472b6"/>
+    </symbol>
+
+    <!-- 7. Пиксельный робот 🤖 -->
+    <symbol id="px-bot" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="7" y="1" width="2" height="1" fill="#f472b6"/>
+      <rect x="7" y="2" width="2" height="2" fill="#c084fc"/>
+      <rect x="3" y="4" width="10" height="9" fill="#a78bfa"/>
+      <rect x="4" y="4" width="8" height="2" fill="#ddd6fe"/>
+      <rect x="2" y="7" width="1" height="3" fill="#f472b6"/>
+      <rect x="13" y="7" width="1" height="3" fill="#f472b6"/>
+      <rect x="4" y="6" width="8" height="4" fill="#3b1d33"/>
+      <rect x="5" y="7" width="2" height="2" fill="#67e8f9"/>
+      <rect x="9" y="7" width="2" height="2" fill="#67e8f9"/>
+      <rect x="5" y="11" width="1" height="1" fill="#f9a8d4"/>
+      <rect x="10" y="11" width="1" height="1" fill="#f9a8d4"/>
+      <rect x="7" y="11" width="2" height="1" fill="#ffffff"/>
+    </symbol>
+
+    <!-- 8. Пиксельная шапочка выпускника 🎓 -->
+    <symbol id="px-cap" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="6" y="3" width="4" height="1" fill="#9333ea"/>
+      <rect x="4" y="4" width="8" height="1" fill="#a855f7"/>
+      <rect x="2" y="5" width="12" height="2" fill="#7e22ce"/>
+      <rect x="4" y="7" width="8" height="1" fill="#6b21a8"/>
+      <rect x="5" y="8" width="6" height="4" fill="#c084fc"/>
+      <rect x="6" y="12" width="4" height="1" fill="#a855f7"/>
+      <rect x="13" y="7" width="1" height="4" fill="#fbbf24"/>
+      <rect x="12" y="11" width="2" height="2" fill="#f59e0b"/>
+    </symbol>
+
+    <!-- 9. Пиксельное сердечко 💖 -->
+    <symbol id="px-heart" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="3" y="3" width="4" height="1" fill="#f472b6"/>
+      <rect x="9" y="3" width="4" height="1" fill="#f472b6"/>
+      <rect x="2" y="4" width="6" height="4" fill="#ec4899"/>
+      <rect x="8" y="4" width="6" height="4" fill="#ec4899"/>
+      <rect x="3" y="4" width="2" height="2" fill="#fbcfe8"/>
+      <rect x="3" y="8" width="10" height="2" fill="#ec4899"/>
+      <rect x="4" y="10" width="8" height="1" fill="#db2777"/>
+      <rect x="5" y="11" width="6" height="1" fill="#db2777"/>
+      <rect x="6" y="12" width="4" height="1" fill="#be185d"/>
+      <rect x="7" y="13" width="2" height="1" fill="#be185d"/>
+    </symbol>
+
+    <!-- 10. Пиксельная книжка 📖 -->
+    <symbol id="px-book" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="2" y="3" width="12" height="11" fill="#38bdf8"/>
+      <rect x="3" y="4" width="5" height="9" fill="#ffffff"/>
+      <rect x="8" y="4" width="5" height="9" fill="#f0f9ff"/>
+      <rect x="7" y="4" width="2" height="9" fill="#bae6fd"/>
+      <rect x="4" y="6" width="3" height="1" fill="#f472b6"/>
+      <rect x="4" y="8" width="3" height="1" fill="#c084fc"/>
+      <rect x="9" y="6" width="3" height="1" fill="#f472b6"/>
+      <rect x="9" y="8" width="3" height="1" fill="#c084fc"/>
+      <rect x="9" y="10" width="2" height="1" fill="#c084fc"/>
+    </symbol>
+
+    <!-- 11. Пиксельная корзина 🗑️ -->
+    <symbol id="px-trash" viewBox="0 0 16 16" shape-rendering="crispEdges">
+      <rect x="6" y="2" width="4" height="1" fill="#be185d"/>
+      <rect x="3" y="3" width="10" height="2" fill="#ec4899"/>
+      <rect x="4" y="5" width="8" height="9" fill="#f472b6"/>
+      <rect x="5" y="6" width="1" height="6" fill="#fce7f3"/>
+      <rect x="7" y="6" width="2" height="6" fill="#fce7f3"/>
+      <rect x="10" y="6" width="1" height="6" fill="#fce7f3"/>
+      <rect x="5" y="14" width="6" height="1" fill="#be185d"/>
+    </symbol>
+
+    <!-- 12. Пиксельный крестик и галочка -->
+    <symbol id="px-no" viewBox="0 0 12 12" shape-rendering="crispEdges">
+      <rect x="2" y="2" width="2" height="2" fill="#f43f5e"/>
+      <rect x="8" y="2" width="2" height="2" fill="#f43f5e"/>
+      <rect x="4" y="4" width="4" height="4" fill="#e11d48"/>
+      <rect x="2" y="8" width="2" height="2" fill="#f43f5e"/>
+      <rect x="8" y="8" width="2" height="2" fill="#f43f5e"/>
+    </symbol>
+    <symbol id="px-ok" viewBox="0 0 12 12" shape-rendering="crispEdges">
+      <rect x="1" y="6" width="2" height="2" fill="#34d399"/>
+      <rect x="3" y="8" width="2" height="2" fill="#10b981"/>
+      <rect x="5" y="6" width="2" height="2" fill="#10b981"/>
+      <rect x="7" y="4" width="2" height="2" fill="#34d399"/>
+      <rect x="9" y="2" width="2" height="2" fill="#6ee7b7"/>
+    </symbol>
+  </svg>
+
+  <div class="app-shell">
+    <header>
+      <div class="logo-row">
+        <div class="logo-badge">
+          <svg class="px" style="width:28px;height:28px;"><use href="#px-mic"/></svg>
+        </div>
+        <div class="logo">
+          <h1>Сөйле</h1>
+          <p>Қазақша сөйлеу және шешендік AI-құралы</p>
+        </div>
+      </div>
+      <button class="icon-btn" onclick="openSettings()" title="Баптаулар">
+        <svg class="px px-md"><use href="#px-gear"/></svg>
+      </button>
+    </header>
+
+    <main>
+      <!-- ЭКРАН 1: ГЛАВНАЯ -->
+      <section id="home" class="screen active">
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="num" id="statCount">0</div>
+            <div class="lbl">Жаттығу</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statAvg">—</div>
+            <div class="lbl">Орташа балл</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="statWpm">—</div>
+            <div class="lbl">Сөз / мин</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Сөйлеуіңді 1 минутта тексер</h2>
+          <p>Қосымша қазақ тіліндегі сөзіңді тыңдап, <b>паразит сөздерді</b>, <b>сөйлеу қарқынын</b>, <b>дыбыстауды</b> және <b>сенімділікті</b> талдайды.</p>
+          <div style="margin-top:14px;">
+            <button class="btn btn-primary" onclick="switchTab('analyze')">
+              <svg class="px px-md"><use href="#px-mic"/></svg>
+              <span>Сөйлеуді бастау</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Дайындық тақырыптары</h2>
+          <p>Кез келген тақырыпты таңдап, 30–60 секунд сөйлеп көр:</p>
+          <div class="topics-wrap">
+            <span class="topic-chip" onclick="startWithTopic('Менің жобам және оның маңызы')">
+              <svg class="px px-sm"><use href="#px-cap"/></svg> Жоба қорғау
+            </span>
+            <span class="topic-chip" onclick="startWithTopic('Өзім және болашақ мамандығым')">
+              <svg class="px px-sm"><use href="#px-heart"/></svg> Өзін таныстыру
+            </span>
+            <span class="topic-chip" onclick="startWithTopic('Жасанды интеллект және білім')">
+              <svg class="px px-sm"><use href="#px-bot"/></svg> ЖИ және білім
+            </span>
+            <span class="topic-chip" onclick="startWithTopic('Қазақ тілін үйренудің тиімді жолдары')">
+              <svg class="px px-sm"><use href="#px-book"/></svg> Қазақ тілі
+            </span>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Талдаудың 4 бағыты</h2>
+          <p>
+            1. <b>Лексикалық:</b> паразит сөздерді табу.<br>
+            2. <b>Просодикалық:</b> сөйлеу қарқыны (сөз/мин).<br>
+            3. <b>Фонетикалық:</b> төл дыбыстарды анық айту.<br>
+            4. <b>Психологиялық:</b> қобалжу мен үзілістерді бақылау.
+          </p>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 2: ЗАПИСЬ И АНАЛИЗ -->
+      <section id="analyze" class="screen">
+        <div class="card">
+          <p id="activeTopic" style="color: var(--primary-dark); font-weight: 700; margin-bottom: 6px;">Тақырып: Еркін сөйлеу</p>
+          <div class="mic-area">
+            <button id="micBtn" class="mic-btn" onclick="toggleRecording()" title="Жазуды бастау">
+              <svg class="px" style="width:52px;height:52px;"><use href="#px-mic"/></svg>
+            </button>
+            <div class="timer" id="timerDisplay">00:00</div>
+            <div class="status-text" id="recStatus">Микрофонды басып, қазақша сөйлеңіз</div>
+          </div>
+
+          <textarea id="speechInput" placeholder="Айтылған сөзіңіз осында автоматты түрде жазылады (немесе мәтінді қолмен енгізуге болады)..."></textarea>
+
+          <div class="btn-row">
+            <button class="btn btn-secondary" onclick="loadDemoSpeech()">
+              <svg class="px px-md"><use href="#px-sparkles"/></svg>
+              <span>Демо-мәтін</span>
+            </button>
+            <button class="btn btn-primary" onclick="analyzeSpeech()">
+              <svg class="px px-md"><use href="#px-chart"/></svg>
+              <span>Талдау жасау</span>
+            </button>
+          </div>
+        </div>
+
+        <div id="resultCard" class="card" style="display:none;">
+          <div class="score-header">
+            <div class="score-circle" id="resScore">0</div>
+            <div>
+              <h2 id="resTitle" style="margin-bottom:4px;">Талдау нәтижесі</h2>
+              <p id="resSummary"></p>
+            </div>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>1. Лексикалық (Паразит сөздер)</span>
+              <span class="badge" id="badgeFiller"></span>
+            </div>
+            <p id="descFiller"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>2. Просодикалық (Сөйлеу қарқыны)</span>
+              <span class="badge" id="badgePace"></span>
+            </div>
+            <p id="descPace"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>3. Фонетикалық (Дыбыстау)</span>
+              <span class="badge" id="badgePhonetic"></span>
+            </div>
+            <p id="descPhonetic"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top">
+              <span>4. Психологиялық (Сенімділік)</span>
+              <span class="badge" id="badgePsych"></span>
+            </div>
+            <p id="descPsych"></p>
+          </div>
+
+          <div class="metric-item">
+            <div class="metric-top"><span>Мәтіндегі белгіленген қателер</span></div>
+            <div class="highlighted-box" id="highlightedText"></div>
+          </div>
+
+          <div class="ai-box" id="aiFeedback"></div>
+        </div>
+      </section>
+
+      <!-- ЭКРАН 3: ИСТОРИЯ -->
+      <section id="history" class="screen">
+        <div class="card">
+          <h2>Прогресс графигі</h2>
+          <p>Соңғы жаттығулардың ұпай динамикасы</p>
+          <div class="chart-bars" id="chartBars"></div>
+        </div>
+
+        <div id="historyList"></div>
+
+        <button class="btn btn-secondary" onclick="clearHistory()" style="margin-top:6px;">
+          <svg class="px px-md"><use href="#px-trash"/></svg>
+          <span>Тарихты тазалау</span>
+        </button>
+      </section>
+
+      <!-- ЭКРАН 4: УПРАЖНЕНИЯ -->
+      <section id="practice" class="screen">
+        <div class="card" style="text-align:center;">
+          <h2>Қобалжуды басатын тыныс алу (4-4-4)</h2>
+          <p>Сахнаға немесе қорғауға шығар алдында 30 секунд орындаңыз</p>
+          <div class="breath-circle" id="breathCircle">Дайын</div>
+          <button class="btn btn-primary" id="breathBtn" onclick="toggleBreath()">Жаттығуды бастау</button>
+        </div>
+
+        <div class="card">
+          <h2>Фонетикалық жаңылтпаштар (Төл дыбыстар)</h2>
+          <p style="margin-top:6px;">
+            • <b>Қ / Ғ:</b> Қара қарға қарға қонды, қарға қонған қарға тоңды.<br><br>
+            • <b>Ө / Ү:</b> Өзен өткелі өрде, өрдегі өзен — көлде.<br><br>
+            • <b>Ң:</b> Аңшы аңға аттанды, аң аңшыдан сақтанды.
+          </p>
+        </div>
+
+        <div class="card">
+          <h2>Паразит сөздерді немен ауыстыруға болады?</h2>
+          <div class="replace-row">
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-no"/></svg>
+            <i>Жаңағы, ііі, эээ</i> →
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-ok"/></svg>
+            <b>1 секундтық үнсіз пауза</b>
+          </div>
+          <div class="replace-row">
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-no"/></svg>
+            <i>Короче, типа</i> →
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-ok"/></svg>
+            <b>Қорыта айтқанда, яғни</b>
+          </div>
+          <div class="replace-row">
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-no"/></svg>
+            <i>Сосын, сосын</i> →
+            <svg class="px" style="width:14px;height:14px;"><use href="#px-ok"/></svg>
+            <b>Келесі кезеңде, сонымен қатар</b>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <nav>
+      <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+        <svg class="px px-nav"><use href="#px-home"/></svg>
+        <span>Басты бет</span>
+      </button>
+      <button class="nav-btn" data-tab="analyze" onclick="switchTab('analyze')">
+        <svg class="px px-nav"><use href="#px-mic"/></svg>
+        <span>Талдау</span>
+      </button>
+      <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
+        <svg class="px px-nav"><use href="#px-chart"/></svg>
+        <span>Тарих</span>
+      </button>
+      <button class="nav-btn" data-tab="practice" onclick="switchTab('practice')">
+        <svg class="px px-nav"><use href="#px-lotus"/></svg>
+        <span>Жаттығу</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Модальное окно для опционального Gemini API -->
+  <div class="modal-bg" id="settingsModal">
+    <div class="modal">
+      <h2 style="font-size:17px;">AI баптаулары (міндетті емес)</h2>
+      <p style="font-size:13px; color:var(--muted); margin-top:6px;">
+        Қосымша кілтсіз-ақ толық жұмыс істейді. Егер Gemini API кілтін енгізсеңіз, талдауға қосымша кеңейтілген AI-кеңес қосылады.
+      </p>
+      <input type="password" id="apiKeyInput" placeholder="AIzaSy... (Gemini API Key)" />
+      <div class="btn-row">
+        <button class="btn btn-secondary" onclick="closeSettings()">Жабу</button>
+        <button class="btn btn-primary" onclick="saveSettings()">Сақтау</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const FILLERS = [
+      'жаңағы', 'негізі', 'сосын', 'ііі', 'эээ', 'ааа', 'ммм',
+      'былайша айтқанда', 'короче', 'типа', 'мысалы', 'енді'
+    ];
+
+    let recognition = null;
+    let isRecording = false;
+    let seconds = 0;
+    let timerInterval = null;
+    let finalTranscript = '';
+
+    function switchTab(tabId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelector(`.nav-btn[data-tab="${tabId}"]`).classList.add('active');
+      if (tabId === 'history') renderHistory();
+      if (tabId === 'home') updateHomeStats();
+    }
+
+    function startWithTopic(topic) {
+      document.getElementById('activeTopic').textContent = 'Тақырып: ' + topic;
+      switchTab('analyze');
+    }
+
+    function toggleRecording() {
+      if (isRecording) stopRecording();
+      else startRecording();
+    }
+
+    function startRecording() {
+      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRecognition) {
+        alert('Бұл браузер дауысты тануды қолдамайды. Google Chrome қолданыңыз немесе мәтінді төменге жазыңыз.');
+        return;
+      }
+
+      recognition = new SpeechRecognition();
+      recognition.lang = 'kk-KZ';
+      recognition.continuous = true;
+      recognition.interimResults = true;
+
+      finalTranscript = document.getElementById('speechInput').value.trim();
+      if (finalTranscript) finalTranscript += ' ';
+
+      recognition.onstart = () => {
+        isRecording = true;
+        seconds = 0;
+        document.getElementById('micBtn').classList.add('recording');
+        document.getElementById('recStatus').textContent = 'Тыңдап тұрмын... Тоқтату үшін қайта басыңыз';
+        timerInterval = setInterval(() => {
+          seconds++;
+          const m = String(Math.floor(seconds / 60)).padStart(2, '0');
+          const s = String(seconds % 60).padStart(2, '0');
+          document.getElementById('timerDisplay').textContent = `${m}:${s}`;
+        }, 1000);
+      };
+
+      recognition.onresult = (event) => {
+        let interim = '';
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          const text = event.results[i][0].transcript;
+          if (event.results[i].isFinal) finalTranscript += text + ' ';
+          else interim += text;
+        }
+        document.getElementById('speechInput').value = (finalTranscript + interim).trim();
+      };
+
+      recognition.onerror = (e) => {
+        document.getElementById('recStatus').textContent = 'Микрофон қатесі: ' + e.error + '. Демо-мәтінді қолданып көріңіз.';
+        stopRecording();
+      };
+
+      recognition.onend = () => {
+        if (isRecording) stopRecording();
+      };
+
+      recognition.start();
+    }
+
+    function stopRecording() {
+      isRecording = false;
+      clearInterval(timerInterval);
+      if (recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+      document.getElementById('micBtn').classList.remove('recording');
+      document.getElementById('recStatus').textContent = 'Жазу аяқталды. Енді «Талдау жасау» батырмасын басыңыз.';
+    }
+
+    function loadDemoSpeech() {
+      seconds = 28;
+      document.getElementById('timerDisplay').textContent = '00:28';
+      document.getElementById('speechInput').value =
+        'Сәлеметсіздер ме! Менің жобам, жаңағы, қазақ тілінде көпшілік алдында сөйлеу қателерін зерттеуге арналған. ' +
+        'Негізі, көп студенттер презентация қорғағанда қатты қобалжиды, сосын паразит сөздерді жиі айтады. ' +
+        'Біздің Сөйле қосымшасы, былайша айтқанда, сөйлеу қарқынын және дыбыстауды тексеріп, нақты кеңес береді. ' +
+        'Сосын пайдаланушы өз прогресін бақылай алады. Назарларыңызға рақмет!';
+      document.getElementById('recStatus').textContent = 'Демо-мәтін жүктелді (28 секунд)';
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    async function analyzeSpeech() {
+      if (isRecording) stopRecording();
+      const rawText = document.getElementById('speechInput').value.trim();
+      if (!rawText) {
+        alert('Алдымен микрофонға сөйлеңіз немесе «Демо-мәтін» батырмасын басыңыз.');
+        return;
+      }
+
+      const words = rawText.split(/\s+/).filter(Boolean);
+      const wordCount = words.length;
+      const durationSec = seconds > 3 ? seconds : Math.max(15, Math.round(wordCount / 2));
+      const wpm = Math.round((wordCount / durationSec) * 60);
+
+      const lower = rawText.toLowerCase();
+      let fillerCount = 0;
+      const foundFillers = [];
+      let highlighted = escapeHtml(rawText);
+
+      FILLERS.forEach(word => {
+        const regex = new RegExp(`(^|[\\s,.!?«»()])(${word})(?=$|[\\s,.!?«»()])`, 'gi');
+        const matches = lower.match(regex);
+        if (matches) {
+          fillerCount += matches.length;
+          foundFillers.push(`${word} (${matches.length})`);
+          highlighted = highlighted.replace(regex, '$1<span class="filler-mark">$2</span>');
+        }
+      });
+
+      const kzChars = rawText.match(/[әіңғүұқөһӘІҢҒҮҰҚӨҺ]/g) || [];
+      const kzRatio = kzChars.length / Math.max(1, rawText.length);
+
+      let score = 100;
+      score -= Math.min(35, fillerCount * 7);
+      if (wpm < 85 || wpm > 155) score -= 15;
+      else if (wpm < 95 || wpm > 140) score -= 7;
+      if (wordCount < 15) score -= 12;
+      if (kzRatio < 0.04) score -= 10;
+      score = Math.max(30, Math.min(100, Math.round(score)));
+
+      document.getElementById('resultCard').style.display = 'block';
+      document.getElementById('resScore').textContent = score;
+      document.getElementById('resTitle').textContent =
+        score >= 85 ? 'Өте жақсы нәтиже!' : score >= 65 ? 'Жақсы, бірақ түзету бар' : 'Жаттығу қажет';
+      document.getElementById('resSummary').textContent =
+        `${wordCount} сөз • ${durationSec} сек • ${wpm} сөз/мин`;
+
+      const bFiller = document.getElementById('badgeFiller');
+      if (fillerCount === 0) {
+        bFiller.className = 'badge badge-ok'; bFiller.textContent = 'Таза (0)';
+        document.getElementById('descFiller').textContent = 'Паразит сөздер табылған жоқ. Сөйлеу мәдениеті жоғары!';
+      } else if (fillerCount <= 2) {
+        bFiller.className = 'badge badge-warn'; bFiller.textContent = `${fillerCount} сөз`;
+        document.getElementById('descFiller').textContent = `Табылған паразит сөздер: ${foundFillers.join(', ')}. Олардың орнына қысқа пауза жасаңыз.`;
+      } else {
+        bFiller.className = 'badge badge-bad'; bFiller.textContent = `${fillerCount} сөз`;
+        document.getElementById('descFiller').textContent = `Жиі қайталанды: ${foundFillers.join(', ')}. Сөйлем басында кідіріс жасап үйреніңіз.`;
+      }
+
+      const bPace = document.getElementById('badgePace');
+      if (wpm >= 95 && wpm <= 140) {
+        bPace.className = 'badge badge-ok'; bPace.textContent = `${wpm} сөз/мин`;
+        document.getElementById('descPace').textContent = 'Қалыпты әрі түсінікті қарқын (норма: 95–140 сөз/мин).';
+      } else if (wpm > 140) {
+        bPace.className = 'badge badge-warn'; bPace.textContent = `Жылдам (${wpm})`;
+        document.getElementById('descPace').textContent = 'Сәл жылдам сөйледіңіз. Негізгі ойлардан кейін 1–2 секунд тыныс алыңыз.';
+      } else {
+        bPace.className = 'badge badge-warn'; bPace.textContent = `Баяу (${wpm})`;
+        document.getElementById('descPace').textContent = 'Қарқын сәл баяу. Сөйлемдер арасындағы ұзақ үзілістерді азайтыңыз.';
+      }
+
+      const bPhon = document.getElementById('badgePhonetic');
+      if (kzRatio >= 0.06) {
+        bPhon.className = 'badge badge-ok'; bPhon.textContent = 'Анық';
+        document.getElementById('descPhonetic').textContent = `Қазақ тіліне тән төл дыбыстар (ә, ө, ү, ұ, қ, ғ, ң) анық танылды (${kzChars.length} рет).`;
+      } else {
+        bPhon.className = 'badge badge-warn'; bPhon.textContent = 'Тексеру керек';
+        document.getElementById('descPhonetic').textContent = 'Төл дыбыстар (қ, ғ, ң, ө, ү) аз тіркелді. «Жаттығу» бөліміндегі жаңылтпаштарды оқып көріңіз.';
+      }
+
+      const bPsych = document.getElementById('badgePsych');
+      if (fillerCount <= 1 && wpm >= 90 && wpm <= 145) {
+        bPsych.className = 'badge badge-ok'; bPsych.textContent = 'Сенімді';
+        document.getElementById('descPsych').textContent = 'Дауыс ырғағы тұрақты, қобалжу белгілері байқалмады.';
+      } else {
+        bPsych.className = 'badge badge-warn'; bPsych.textContent = 'Қобалжу бар';
+        document.getElementById('descPsych').textContent = 'Паразит сөздер немесе қарқын ауытқуы қобалжуды көрсетеді. «Жаттығу» бөліміндегі 4-4-4 тыныс алуын жасаңыз.';
+      }
+
+      document.getElementById('highlightedText').innerHTML = highlighted;
+
+      const aiHeader = `<div class="ai-title"><svg class="px px-sm"><use href="#px-bot"/></svg> AI-кеңес</div><br>`;
+      const localAdvice =
+        aiHeader +
+        (fillerCount > 0
+          ? `Ең басты назарды «${foundFillers[0].split(' ')[0]}» сөзін азайтуға аударыңыз. `
+          : `Сөздік тазалығыңыз өте жақсы! `) +
+        (wpm > 140
+          ? `Қарқынды сәл баяулатсаңыз, аудитория ойыңызды жеңіл қабылдайды. `
+          : `Қарқыныңыз тыңдаушыға ыңғайлы. `) +
+        `Келесі жаттығуда негізгі терминдерге екпін түсіріп айтып көріңіз.`;
+
+      document.getElementById('aiFeedback').innerHTML = localAdvice;
+
+      const apiKey = localStorage.getItem('soyle_gemini_key');
+      if (apiKey) {
+        document.getElementById('aiFeedback').innerHTML = localAdvice + '<br><br><i>Gemini AI терең талдау жасауда...</i>';
+        try {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{
+                parts: [{
+                  text: `Сен қазақ тіліндегі шешендік өнер жаттықтырушысысың. Студенттің мына сөзіне қысқа (3-4 сөйлем) конструктивті кері байланыс бер: "${rawText}"`
+                }]
+              }]
+            })
+          });
+          const data = await resp.json();
+          const aiText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText) {
+            document.getElementById('aiFeedback').innerHTML =
+              `<div class="ai-title"><svg class="px px-sm"><use href="#px-sparkles"/></svg> Gemini AI кеңесі</div><br>${escapeHtml(aiText).replace(/\n/g, '<br>')}`;
+          }
+        } catch (err) {
+          document.getElementById('aiFeedback').innerHTML = localAdvice;
+        }
+      }
+
+      saveSession({
+        date: new Date().toLocaleString('kk-KZ', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        topic: document.getElementById('activeTopic').textContent.replace('Тақырып: ', ''),
+        score,
+        wpm,
+        fillerCount,
+        snippet: rawText.slice(0, 75) + (rawText.length > 75 ? '...' : '')
+      });
+
+      document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function getSessions() {
+      try { return JSON.parse(localStorage.getItem('soyle_history') || '[]'); }
+      catch { return []; }
+    }
+
+    function saveSession(item) {
+      const list = getSessions();
+      list.unshift(item);
+      localStorage.setItem('soyle_history', JSON.stringify(list.slice(0, 20)));
+      updateHomeStats();
+    }
+
+    function updateHomeStats() {
+      const list = getSessions();
+      document.getElementById('statCount').textContent = list.length;
+      if (list.length === 0) {
+        document.getElementById('statAvg').textContent = '—';
+        document.getElementById('statWpm').textContent = '—';
+        return;
+      }
+      const avgScore = Math.round(list.reduce((a, b) => a + b.score, 0) / list.length);
+      const avgWpm = Math.round(list.reduce((a, b) => a + b.wpm, 0) / list.length);
+      document.getElementById('statAvg').textContent = avgScore;
+      document.getElementById('statWpm').textContent = avgWpm;
+    }
+
+    function renderHistory() {
+      const list = getSessions();
+      const barsEl = document.getElementById('chartBars');
+      const listEl = document.getElementById('historyList');
+
+      if (list.length === 0) {
+        barsEl.innerHTML = '<p style="color:var(--muted); font-size:13px;">Әзірге сақталған жаттығулар жоқ.</p>';
+        listEl.innerHTML = '<div class="card"><p>Бірінші талдауды жасаған соң нәтижелер осында сақталады.</p></div>';
+        return;
+      }
+
+      const recent = list.slice(0, 7).reverse();
+      barsEl.innerHTML = recent.map((s, idx) => `
+        <div class="bar-wrap">
+          <div class="bar" style="height:${s.score}%" title="${s.score} ұпай"></div>
+          <div class="bar-lbl">#${idx + 1}</div>
+        </div>
+      `).join('');
+
+      listEl.innerHTML = list.map(s => `
+        <div class="card">
+          <div class="history-item">
+            <div>
+              <b style="font-size:14px;">${escapeHtml(s.topic)}</b>
+              <div class="history-meta">${s.date} • ${s.wpm} сөз/мин • ${s.fillerCount} паразит сөз</div>
+            </div>
+            <div class="badge ${s.score >= 80 ? 'badge-ok' : s.score >= 60 ? 'badge-warn' : 'badge-bad'}" style="font-size:15px;">
+              ${s.score}
+            </div>
+          </div>
+          <p style="margin-top:8px; font-size:13px;">«${escapeHtml(s.snippet)}»</p>
+        </div>
+      `).join('');
+    }
+
+    function clearHistory() {
+      if (confirm('Барлық тарихты өшіресіз бе?')) {
+        localStorage.removeItem('soyle_history');
+        renderHistory();
+        updateHomeStats();
+      }
+    }
+
+    let breathInterval = null;
+    let breathStep = 0;
+    function toggleBreath() {
+      const circle = document.getElementById('breathCircle');
+      const btn = document.getElementById('breathBtn');
+      if (breathInterval) {
+        clearInterval(breathInterval);
+        breathInterval = null;
+        circle.style.transform = 'scale(1)';
+        circle.style.background = '#fce7f3';
+        circle.textContent = 'Дайын';
+        btn.textContent = 'Жаттығуды бастау';
+        return;
+      }
+      btn.textContent = 'Тоқтату';
+      const steps = [
+        { text: 'Тыныс ал (4с)', scale: 1.26, bg: '#fbcfe8' },
+        { text: 'Ұстап тұр (4с)', scale: 1.26, bg: '#e9d5ff' },
+        { text: 'Шығар (4с)', scale: 0.92, bg: '#fdf2f8' }
+      ];
+      const run = () => {
+        const st = steps[breathStep % 3];
+        circle.textContent = st.text;
+        circle.style.transform = `scale(${st.scale})`;
+        circle.style.background = st.bg;
+        breathStep++;
+      };
+      run();
+      breathInterval = setInterval(run, 4000);
+    }
+
+    function openSettings() {
+      document.getElementById('apiKeyInput').value = localStorage.getItem('soyle_gemini_key') || '';
+      document.getElementById('settingsModal').classList.add('open');
+    }
+    function closeSettings() {
+      document.getElementById('settingsModal').classList.remove('open');
+    }
+    function saveSettings() {
+      const val = document.getElementById('apiKeyInput').value.trim();
+      if (val) localStorage.setItem('soyle_gemini_key', val);
+      else localStorage.removeItem('soyle_gemini_key');
+      closeSettings();
+      alert('Сақталды!');
+    }
+
+    updateHomeStats();
+  </script>
+</body>
+</html>
